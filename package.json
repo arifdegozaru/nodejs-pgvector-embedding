@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "storing": "node -r ts-node/register --env-file=.env  src/storing.ts",
-    "retrieving": "node -r ts-node/register --env-file=.env  src/retrieving.ts"
+    "retrieving": "node -r ts-node/register --env-file=.env  src/retrieving.ts",
+    "prettier": "npx prettier --write ."
   },
   "author": "",
   "license": "ISC",
@@ -12,6 +13,7 @@
     "@types/node": "^24.3.0",
     "@types/pdf-parse": "^1.1.5",
     "@types/pg": "^8.15.5",
+    "prettier": "^3.6.2",
     "typescript": "^5.9.2"
   },
   "dependencies": {
