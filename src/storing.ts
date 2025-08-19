@@ -2,13 +2,12 @@ import fs from 'fs';
 import pdf from 'pdf-parse';
 import {CharacterTextSplitter} from "@langchain/textsplitters";
 import {OpenAIEmbeddings} from "@langchain/openai";
-import { FaissStore } from "@langchain/community/vectorstores/faiss"
-
+import { Client } from "pg";
 
 const storing = async () => {
     console.log(process.env.OPENAI_API_KEY)
 
-    const pdfPath = "/Users/arif_h667/Learning/Udemy/ai-nodejs-opeanai-chatgpt-langchain-typescript/basic/example.pdf"
+    const pdfPath = "/Users/arif_h667/learning/nodejs-pgvector-embedding/example.pdf"
     const buffer  = fs.readFileSync(pdfPath)
     const docLoader = await pdf(buffer)
     const documents = docLoader.text;
@@ -27,10 +26,25 @@ const storing = async () => {
         model: process.env.OPENAI_EMBEDDING_MODEL,
     });
 
-    const vectorStore = new FaissStore(embeddings, {});
-    await vectorStore.addDocuments(splitDocuments);
-    vectorStore.save("faiss_index")
+    const client = new Client({
+        host: process.env.PG_HOST,
+        port: Number(process.env.PG_PORT),
+        user: process.env.PG_USER,
+        password: process.env.PG_PASSWORD,
+        database: process.env.PG_DATABASE,
+    })
+    await client.connect();
 
+    for (const doc of splitDocuments) {
+        const [embedding] = await embeddings.embedDocuments([doc.pageContent]);
+
+        await client.query(
+            "INSERT INTO documents (content, embedding) VALUES ($1, $2)",
+            [doc.pageContent, `[${embedding.join(",")}]`]
+        );
+    }
+
+    await client.end();
 }
 
 storing().catch(err => console.error("Error:", err))
