@@ -14,7 +14,7 @@ const storing = async () => {
     console.log(documents)
 
     const splitter = new CharacterTextSplitter({
-        chunkSize: 1000,
+        chunkSize: 500,
         chunkOverlap: 25,
         separator: "\n",
     })
@@ -39,7 +39,7 @@ const storing = async () => {
         const [embedding] = await embeddings.embedDocuments([doc.pageContent]);
 
         await client.query(
-            "INSERT INTO documents (content, embedding) VALUES ($1, $2)",
+            "INSERT INTO documents (content, embedding) VALUES ($1, $2::vector)",
             [doc.pageContent, `[${embedding.join(",")}]`]
         );
     }
