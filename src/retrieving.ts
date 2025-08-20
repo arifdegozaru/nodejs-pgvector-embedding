@@ -28,7 +28,7 @@ const retrieving = async () => {
   })
   const question = 'list of elicitation method on software requirement?'
 
-  const retriever = vectorStore.asRetriever(5)
+  const retriever = vectorStore.asRetriever(50)
 
   console.log('Retrieving...')
   const result = await retriever.invoke(question)
@@ -55,6 +55,7 @@ const retrieving = async () => {
     combineDocsChain: combineDocsChain,
   })
 
+  console.log('Invoking...')
   const response = await retrievalChain.invoke({
     input: question,
   })
