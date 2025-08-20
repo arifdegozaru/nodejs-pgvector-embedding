@@ -26,7 +26,17 @@ const retrieving = async () => {
       contentColumnName: 'content',
     },
   })
+  const question = 'list of elicitation method on software requirement?'
 
+  const retriever = vectorStore.asRetriever(5)
+
+  console.log('Retrieving...')
+  const result = await retriever.invoke(question)
+  result.forEach((item) => {
+    console.log(item.pageContent + '\n')
+  })
+
+  // Chat completion
   const llm = new ChatOpenAI({
     apiKey: process.env.OPENAI_API_KEY,
     model: process.env.OPENAI_MODEL,
@@ -40,19 +50,9 @@ const retrieving = async () => {
     prompt: prompt,
   })
 
-  const retriever = vectorStore.asRetriever(5)
-
   const retrievalChain = await createRetrievalChain({
     retriever: retriever,
     combineDocsChain: combineDocsChain,
-  })
-
-  const question = 'list of elicitation method on software requirement?'
-
-  console.log('Retrieving...')
-  const result = await retriever.invoke(question)
-  result.forEach((item) => {
-    console.log(item.pageContent + '\n')
   })
 
   const response = await retrievalChain.invoke({
