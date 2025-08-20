@@ -28,7 +28,7 @@ const retrieving = async () => {
   })
   const question = 'list of elicitation method on software requirement?'
 
-  const retriever = vectorStore.asRetriever(50)
+  const retriever = vectorStore.asRetriever(10)
 
   console.log('Retrieving...')
   const result = await retriever.invoke(question)
